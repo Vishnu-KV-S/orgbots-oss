@@ -1,0 +1,840 @@
+/*
+ * A hosted runtime's customer pieces: the plan and its usage (Settings → Billing), the
+ * organization's own AI keys (Settings → AI providers), the model catalog (Settings →
+ * Models), the sidebar's account block, the "plan is full" notice, and a reseller's brand
+ * on the sign-in page. Tokens only; light and dark come from tokens.css.
+ */
+
+/* --- the Settings dialog: wider for the tabs that lay out cards and tables ---------- */
+
+.dialog:has(.billing, .aikeys, .models-panel, .usage-panel) {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.settings-tabs {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+/* --- shared bits ---------------------------------------------------------------------- */
+
+.bill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--signal) 40%, transparent);
+  background: var(--signal-wash);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.bill-tag.soft {
+  border-color: var(--line);
+  background: var(--bg-hover);
+  color: var(--text-dim);
+}
+
+.bill-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--signal) 35%, var(--line));
+  background: var(--signal-wash);
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  animation: rise-in var(--dur) var(--ease-out) both;
+}
+
+.bill-banner .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.bill-banner.bad {
+  display: block;
+  border-color: color-mix(in srgb, var(--failed) 35%, transparent);
+  background: color-mix(in srgb, var(--failed) 8%, transparent);
+}
+
+/* The plan is full: the reason, and the way out beside it. */
+.error.plan-limit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.error.plan-limit .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.error.plan-limit .pbtn {
+  flex: none;
+}
+
+/* --- current plan ----------------------------------------------------------------------- */
+
+.bill-current-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bill-current-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.bill-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.bill-plan-name {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.bill-desc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.bill-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bill-price strong,
+.bill-plan-price strong {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.bill-price span,
+.bill-plan-price span {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.bill-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bill-status-row:empty {
+  display: none;
+}
+
+.bill-status {
+  padding: 1px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-hover);
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--text-dim);
+}
+
+.bill-status.ok {
+  border-color: color-mix(in srgb, var(--signal) 40%, transparent);
+  background: var(--signal-wash);
+  color: var(--text);
+}
+
+.bill-status.warn {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.bill-status.bad {
+  border-color: color-mix(in srgb, var(--failed) 40%, transparent);
+  background: color-mix(in srgb, var(--failed) 10%, transparent);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.bill-status-line {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.bill-actions {
+  margin-top: 12px;
+}
+
+/* --- usage ------------------------------------------------------------------------------ */
+
+.bill-meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 18px;
+}
+
+.bill-meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.bill-meter-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.bill-meter-num .muted {
+  color: var(--text-faint);
+}
+
+.bill-bar {
+  height: 6px;
+  margin-top: 7px;
+  border-radius: var(--r-pill);
+  background: var(--bg-active);
+  overflow: hidden;
+}
+
+.bill-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--signal);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.bill-meter.near .bill-bar span {
+  background: color-mix(in srgb, var(--signal) 55%, var(--text));
+}
+
+.bill-meter.full .bill-bar span {
+  background: var(--text);
+}
+
+.bill-meter.full .bill-meter-num {
+  font-weight: 650;
+}
+
+.bill-meter-note {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+/* --- plan picker ------------------------------------------------------------------------- */
+
+.bill-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bill-picker-head h3 {
+  margin: 0;
+}
+
+.bill-save-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--signal-wash);
+  color: var(--signal);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.bill-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.bill-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  box-shadow: var(--hairline-hi);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur) ease;
+}
+
+.bill-plan:hover {
+  border-color: var(--line-strong);
+}
+
+.bill-plan.current {
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+  box-shadow:
+    var(--hairline-hi),
+    0 0 0 3px var(--signal-wash);
+}
+
+.bill-plan-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bill-plan-top .bill-tag {
+  margin-left: auto;
+}
+
+.bill-plan-title {
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.bill-plan-price {
+  margin-top: 8px;
+}
+
+.bill-plan-sub {
+  min-height: 1.4em;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.bill-features {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.bill-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.4;
+}
+
+.bill-features li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--signal);
+}
+
+.bill-plan-cta {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.bill-plan-cta > .pbtn {
+  width: 100%;
+}
+
+.bill-plan-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.bill-providers {
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+}
+
+.bill-providers .linklike {
+  justify-self: center;
+}
+
+/* --- payments ---------------------------------------------------------------------------- */
+
+.bill-table-wrap {
+  overflow-x: auto;
+}
+
+.bill-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.bill-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 0 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bill-table td {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+
+.bill-table td .muted {
+  color: var(--text-faint);
+}
+
+.bill-table .num {
+  text-align: right;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.bill-pay {
+  text-transform: capitalize;
+  color: var(--text-dim);
+}
+
+.bill-pay.failed,
+.bill-pay.refunded {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bill-foot {
+  margin: 4px 2px 0;
+  font-size: 12px;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+/* --- AI providers ------------------------------------------------------------------------ */
+
+.aikey-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.aikey {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--bg-raised), var(--bg-panel) 80%);
+  box-shadow: var(--hairline-hi);
+  padding: 10px 12px;
+}
+
+.aikey.open {
+  border-color: var(--line-strong);
+}
+
+.aikey-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aikey-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.aikey-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.aikey-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.aikey-marks .bill-tag {
+  margin-left: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aikey-none {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.aikey-get {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.aikey-get:hover {
+  color: var(--text);
+}
+
+.aikey-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.aikey-form input {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.aikey-test {
+  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+}
+
+.aikey-test.ok {
+  border-color: color-mix(in srgb, var(--signal) 40%, transparent);
+  background: var(--signal-wash);
+  color: var(--text);
+}
+
+.aikey-test.bad {
+  border-color: color-mix(in srgb, var(--failed) 30%, transparent);
+  background: color-mix(in srgb, var(--failed) 7%, transparent);
+}
+
+/* --- model catalog ----------------------------------------------------------------------- */
+
+.model-row strong + .bill-tag {
+  margin-left: 8px;
+}
+
+.model-row code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.model-warn {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.model-form {
+  margin: 10px 0;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--hairline-hi);
+}
+
+.model-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -4px;
+}
+
+.model-suggest .chipbtn {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+
+.model-suggest .chipbtn.on {
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+  background: var(--signal-wash);
+  color: var(--text);
+}
+
+.model-efforts fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.model-efforts legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.model-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.model-checks .check-row {
+  margin: 2px 0;
+}
+
+/* --- the sidebar's account block ------------------------------------------------------- */
+
+.bside-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* --- narrow screens ----------------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .bill-current-head,
+  .bill-picker-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bill-price {
+    text-align: left;
+  }
+
+  .aikey-head {
+    flex-wrap: wrap;
+  }
+
+  .error.plan-limit {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* --- usage ---------------------------------------------------------------------- */
+
+.usage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.usage-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.usage-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg-raised);
+}
+
+.usage-tile-label,
+.usage-tile-note {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.usage-tile-value {
+  font-size: 20px;
+  font-weight: 620;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-chart {
+  margin: 0 0 6px;
+}
+
+.usage-chart-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.usage-chart svg {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+
+.usage-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.usage-bar {
+  fill: var(--signal);
+  opacity: 0.85;
+}
+
+.usage-bar.on {
+  opacity: 1;
+}
+
+.usage-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.usage-table-view summary {
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.usage-table-view table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-table-view th,
+.usage-table-view td {
+  padding: 4px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.usage-table-view th:first-child,
+.usage-table-view td:first-child {
+  text-align: left;
+}
+
+.usage-h {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.usage-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.usage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) repeat(5, minmax(56px, 1fr));
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-table > :first-child,
+.usage-table > :first-child > .usage-row {
+  border-top: 0;
+}
+
+.usage-row > :first-child {
+  text-align: left;
+}
+
+.usage-row-head {
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg-raised);
+}
+
+.usage-row-btn {
+  cursor: pointer;
+}
+
+.usage-row-btn:hover,
+.usage-row-btn.on {
+  background: var(--bg-hover);
+}
+
+.usage-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-share {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.usage-share > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--signal);
+}
+
+.usage-detail {
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--bg-panel);
+}
+
+@media (max-width: 560px) {
+  .usage-row {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(56px, 1fr));
+  }
+  .usage-row > :nth-child(3),
+  .usage-row > :nth-child(4),
+  .usage-row > :nth-child(5) {
+    display: none;
+  }
+}

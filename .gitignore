@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.import_linter_cache/
+.coverage
+htmlcov/
+
+# Local dev stack: a private Postgres cluster, a private Redis, and the
+# filesystem artifact store. Created by scripts/devstack.sh, never committed.
+.devstack/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# The computer's browser profile: cookies and sign-ins for every site a person or a
+# bot has logged into. Never committed.
+.computer/
+dump.rdb
+
+# Personal Claude Code settings: each person keeps their own.
+.claude/settings.local.json
+
+# macOS
+.DS_Store
