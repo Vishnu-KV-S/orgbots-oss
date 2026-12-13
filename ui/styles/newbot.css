@@ -1,0 +1,878 @@
+/* `features/bots/components/NewBot.tsx` — making a bot: the template gallery, then its
+   setup. A page in the main column, so every card's head is live on the shared stage. */
+
+/* The page fades in, and no fill-mode keeps the animation applied afterwards: an
+   element with an applied animation (even of opacity) is a stacking context, and that
+   would sink its sticky bar below the shared canvas. */
+.newbot {
+  animation: fade-in var(--dur) ease;
+}
+
+.newbot-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+/* No bar: sticky above the canvas (z-index 1), but clear — only its controls and the
+   small title are glass pills (bots.css, with the conversation's), so heads and cards
+   pass under them, blurred, and show between them. */
+.newbot-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  pointer-events: none;
+}
+
+.newbot-bar-side > *,
+.newbot-bar-title {
+  pointer-events: auto;
+}
+
+.newbot-bar .gbtn {
+  border-radius: var(--r-pill);
+  padding: 8px 14px;
+}
+
+.newbot-bar-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.newbot-bar-side.end {
+  justify-content: flex-end;
+}
+
+/* The small title fades in once the large one has scrolled under the bar. */
+.newbot-bar-title {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40vw;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur) ease,
+    transform var(--dur) var(--ease-out);
+}
+
+.newbot-bar-title {
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+}
+
+.newbot-bar-title[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+.newbot-bar.scrolled .newbot-bar-title {
+  opacity: 1;
+  transform: none;
+}
+
+/* A ghost button: text and an icon, a wash on hover. */
+.gbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 540;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.gbtn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.gbtn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.gbtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The page's own stage for its heads (see `NewBotView`): it takes the step's place in
+   the column, so the step still grows and the footer still sits at the bottom. */
+.newbot-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each step slides in from the side it was reached from. */
+.newbot-step {
+  flex: 1;
+  padding: 4px 32px 40px;
+}
+
+.newbot-step.step-fwd {
+  animation: step-fwd 420ms var(--ease-out) both;
+}
+
+.newbot-step.step-back {
+  animation: step-back 420ms var(--ease-out) both;
+}
+
+@keyframes step-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.newbot-wide {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.newbot-narrow {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.newbot-title {
+  padding: 8px 0 22px;
+}
+
+.newbot-title h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 640;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.newbot-title p {
+  margin: 6px 0 0;
+  max-width: 560px;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.newbot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.newbot-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  min-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg-raised);
+  box-shadow: var(--hairline-hi);
+  color: var(--text-faint);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur) ease;
+}
+
+.newbot-search:focus-within {
+  border-color: color-mix(in srgb, var(--signal) 45%, var(--line-strong));
+  box-shadow:
+    var(--hairline-hi),
+    var(--ring);
+}
+
+.newbot-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.newbot-search input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.newbot-empty {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+/* A segmented control: one thumb that slides to the selected option. */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-pill);
+  background: var(--bg-hover);
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg-raised);
+  box-shadow:
+    var(--hairline-hi),
+    inset 0 0 0 1px var(--line-strong),
+    0 2px 8px rgb(0 0 0 / 0.2);
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+}
+
+.segmented button {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 540;
+  color: var(--text-dim);
+  white-space: nowrap;
+  transition: color var(--dur) ease;
+}
+
+.segmented button:hover,
+.segmented button.on {
+  color: var(--text);
+}
+
+/* --- template cards ------------------------------------------------------------------
+   A lit stage for a live head, a surface that tilts toward the pointer and a sheen that
+   follows it. The only colour is the bot's own. */
+
+.tgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.tcard {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 0%;
+  --tint-a: 20%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--text);
+  border-radius: var(--r-xl);
+  animation: tcard-in 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 32ms);
+  transition: transform 260ms var(--ease-out);
+}
+
+:root[data-theme="light"] .tcard {
+  --tint-a: 14%;
+}
+
+@keyframes tcard-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tcard:hover {
+  transform: translateY(-4px);
+}
+
+.tcard:active {
+  transform: translateY(-1px) scale(0.98);
+  transition-duration: var(--dur-fast);
+}
+
+.tcard:focus-visible {
+  outline: none;
+}
+
+.tcard-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(90% 70% at 50% 4%, color-mix(in srgb, var(--tint) var(--tint-a), transparent), transparent 70%),
+    radial-gradient(42% 10% at 50% 124px, color-mix(in srgb, var(--tint) 16%, transparent), transparent 100%),
+    linear-gradient(180deg, var(--bg-raised), var(--bg-panel) 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.18);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow var(--dur-slow) var(--ease-out),
+    border-color var(--dur) ease;
+  overflow: hidden;
+}
+
+/* The sheen, where the pointer is. */
+.tcard-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(255 255 255 / 0.08), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease;
+}
+
+:root[data-theme="light"] .tcard-surface::after {
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(255 255 255 / 0.7), transparent 60%);
+}
+
+.tcard.hot .tcard-surface {
+  --tint-a: 30%;
+  border-color: var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 18px 40px -12px color-mix(in srgb, var(--tint) 35%, rgb(0 0 0 / 0.55)),
+    0 2px 6px rgb(0 0 0 / 0.2);
+}
+
+:root[data-theme="light"] .tcard.hot .tcard-surface {
+  --tint-a: 20%;
+  box-shadow:
+    0 18px 40px -14px color-mix(in srgb, var(--tint) 40%, rgb(0 0 0 / 0.18)),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+.tcard.hot .tcard-surface::after {
+  opacity: 1;
+}
+
+.tcard:focus-visible .tcard-surface {
+  border-color: var(--text-dim);
+  box-shadow: var(--ring);
+}
+
+/* Room above the head for its antenna and hops; the head draws past its box. */
+.tcard-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 142px;
+  padding-top: 26px;
+}
+
+.tcard-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 16px 16px;
+}
+
+.tcard-name {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.tcard-label {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.tcard-blurb {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+/* Custom: a dashed outline, and a plus badge that turns while hovered. */
+.tcard.custom .tcard-surface {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+.tcard-plus {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  transition: transform 320ms var(--ease-out);
+}
+
+.tcard.custom.hot .tcard-plus {
+  transform: rotate(90deg);
+}
+
+/* --- setup: the look on the left, identity and brief on the right ------------------- */
+
+.setup {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.setup-fields {
+  gap: 16px;
+}
+
+.setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, var(--bg-raised), var(--bg-panel) 70%);
+  box-shadow: var(--hairline-hi);
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+.setup-card h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Sticky above the canvas, like the bar. */
+/* No bar here either: the footer's row is one floating glass pill (bots.css). */
+.newbot-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding: 12px 32px 16px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.newbot-foot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 8px 8px 20px;
+  border-radius: var(--r-pill);
+  pointer-events: auto;
+}
+
+.newbot-foot-note {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+
+@media (max-width: 1100px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setup-look {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 860px) {
+  /* Not the pushed-screen slide other columns get: see `.newbot`. */
+  .bots .convo.newbot {
+    animation: fade-in var(--dur) ease;
+  }
+
+  .newbot-step {
+    padding: 0 16px 32px;
+  }
+
+  .newbot-foot {
+    padding: 10px 16px;
+  }
+
+  .newbot-title h1 {
+    font-size: 26px;
+  }
+
+  .newbot-search {
+    margin-left: 0;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tgrid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .newbot-foot-note {
+    display: none;
+  }
+
+  .newbot-foot-row .pbtn {
+    flex: 1;
+  }
+}
+
+/* The empty workspace's shortcuts straight into a template's setup. */
+.welcome .template {
+  transition:
+    transform 260ms var(--ease-out),
+    border-color var(--dur) ease,
+    background-color var(--dur) ease;
+}
+
+.welcome .template:hover {
+  transform: translateY(-2px);
+}
+
+.welcome .template:active {
+  transform: scale(0.98);
+}
+
+/* --- a template's kit: what it adds, each part with a switch -------------------------- */
+
+.tcard-kit {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a screen tall enough for it, the look stays beside the kit as it scrolls by. Not a
+   stacking context above the bar: sticky with no z-index paints below the bar's 2. */
+@media (min-width: 1101px) and (min-height: 860px) {
+  .setup-look {
+    position: sticky;
+    top: 72px;
+  }
+}
+
+.kit-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kit-head p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.kit-count {
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--bg-active);
+  color: var(--text-dim);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kit-item,
+.kit-app,
+.kit-rule {
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.kit-list > li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.kit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.kit-item.off {
+  opacity: 0.45;
+}
+
+.kit-item-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.kit-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.kit-item-text strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kit-item-text strong.kit-mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.kit-title {
+  font-family: var(--sans);
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.kit-meta {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.kit-chip {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--bg-active);
+  color: var(--text-dim);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+/* A draft is the one state that asks something of the person. */
+.kit-chip.strong {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.kit-detail {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.kit-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-faint);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--r-sm);
+}
+
+.kit-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.kit-more summary:hover {
+  color: var(--text);
+}
+
+.kit-more summary:focus-visible {
+  box-shadow: var(--ring);
+  outline: none;
+}
+
+.kit-more summary svg {
+  width: 12px;
+  height: 12px;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.kit-more[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.kit-more ol {
+  margin: 6px 0 4px;
+  padding-left: 20px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.kit-more p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.kit-label {
+  font-weight: 600;
+  color: var(--text);
+  margin-right: 4px;
+}
+
+.kit-rule {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.kit-rule code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.kit-decision {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-active);
+  color: var(--text-dim);
+}
+
+.kit-decision.ask {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.kit-decision.deny {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.kit-app {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-item,
+  .kit-more summary svg {
+    transition: none;
+  }
+}
+
+/* A gallery entry that is not in the gallery yet, or no longer. */
+.tcard-status {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.tcard-status.hidden {
+  background: var(--bg-active);
+  color: var(--text-dim);
+}
+
+.gallery-review .kit-chip {
+  margin-left: 2px;
+}

@@ -1,0 +1,156 @@
+/**
+ * Design tokens. Every colour, font and radius in the app resolves to one of
+ * these — a component never hard-codes a hex value, so a theme is a change to
+ * this file.
+ *
+ * Minimal, cool and quiet. Surfaces, lines and text are neutrals with a faint blue
+ * undertone, and *brightness* is still the main ranking. There is one hue in the
+ * chrome, `--signal`, an ice blue spent sparingly: the focus ring, a live state, the
+ * primary action's glow. Everything else that has colour is a bot.
+ *
+ * Depth is a hairline border with a lit top edge (`--hairline-hi`) and a step in
+ * surface tone; things that float above the page (bars, the composer, menus,
+ * dialogs) are frosted glass (`--glass`) with a soft shadow.
+ *
+ * Type: Geist for the interface, Sora for display titles, Geist Mono for code and
+ * figures — all self-hosted (`app/layout.tsx`).
+ *
+ * Motion is short and eased out: things arrive quickly and settle, nothing bounces.
+ * `prefers-reduced-motion` turns it all off (base.css).
+ */
+
+:root {
+  /* --- surfaces: near-black, a few points of lightness apart --- */
+  --bg: #07080b;
+  --bg-panel: #0b0d11;
+  --bg-raised: #10131a;
+  --bg-hover: #161a22;
+  --bg-active: #1e232d;
+
+  /* --- lines: hairlines, not boxes. `soft` divides *inside* a surface. --- */
+  --line: #1b1f28;
+  --line-soft: #12151c;
+  --line-strong: #2b313d;
+  /* The lit top edge of a raised surface, as an inset shadow. */
+  --hairline-hi: inset 0 1px 0 rgb(255 255 255 / 0.045);
+  /* The soft light at the top of a card, as the gallery's cards have it. */
+  --surface-glow: rgba(200, 215, 255, 0.05);
+
+  /* --- text --- */
+  --text: #e9ecf2;
+  --text-dim: #9aa2b2;
+  --text-faint: #5f6778;
+
+  /* --- emphasis: a soft cool white, never full white (it glares on black). --- */
+  --accent: #d5dbe7;
+  --accent-wash: rgba(200, 215, 255, 0.06);
+
+  /* --- the one hue: an ice blue, for focus, live states and the primary action. --- */
+  --signal: #8ec5ff;
+  --signal-wash: rgba(142, 197, 255, 0.12);
+  --signal-glow: rgba(142, 197, 255, 0.28);
+
+  /* --- lifecycle. Live is the signal; dormant recedes. --- */
+  --running: var(--signal);
+  --queued: #8a92a2;
+  --idle: #5a6170;
+
+  /* A failure is carried by weight, an inverted fill or a heavier border. */
+  --halted: var(--text);
+  --failed: var(--text);
+
+  /* --- glass: the frosted fill of bars, menus and dialogs. --- */
+  --glass: color-mix(in srgb, var(--bg) 70%, transparent);
+  --glass-strong: color-mix(in srgb, var(--bg-panel) 86%, transparent);
+  --blur: saturate(1.6) blur(20px);
+
+  /* --- geometry --- */
+  --r-sm: 9px;
+  --r: 13px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* --- depth. Flat by default; these are for things that float. --- */
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 20px rgb(0 0 0 / 0.28);
+  --shadow-pop: 0 18px 50px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.35);
+
+  /* --- motion --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 360ms;
+
+  /* The one focus treatment for fields: a soft signal halo, not a hard outline. */
+  --ring: 0 0 0 3px var(--signal-wash);
+
+  /* --- syntax. Code is content, not chrome, so it is the one place text takes a
+     hue — muted, so a code block reads as text first and colour second. --- */
+  --syn-keyword: #c4a7e7;
+  --syn-string: #a6d189;
+  --syn-number: #ef9f76;
+  --syn-comment: #6f6f6f;
+  --syn-def: #8caaee;
+  --syn-type: #e5c890;
+  --syn-property: #99d1db;
+  --syn-meta: #f4b8e4;
+
+  /* --- type --- */
+  --sans: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --display: "Sora Variable", "Sora", var(--sans);
+  --mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas,
+    monospace;
+  color-scheme: dark;
+}
+
+/*
+ * Light. The same ranking by brightness, inverted: surfaces step *down* from white,
+ * text steps up from grey to near-black. Chosen by `data-theme` on <html>, which an
+ * inline script in `app/layout.tsx` sets from the saved preference (or the system
+ * one) before first paint.
+ */
+:root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --bg-panel: #ffffff;
+  --bg-raised: #f9fafc;
+  --bg-hover: #eef1f5;
+  --bg-active: #e2e6ed;
+
+  --line: #e3e7ee;
+  --line-soft: #eef1f5;
+  --line-strong: #cbd2dd;
+  --hairline-hi: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --surface-glow: transparent;
+
+  --text: #0d1117;
+  --text-dim: #525c6c;
+  --text-faint: #8b94a4;
+
+  --accent: #161b24;
+  --accent-wash: rgba(20, 40, 90, 0.05);
+
+  --signal: #2f7fe0;
+  --signal-wash: rgba(47, 127, 224, 0.12);
+  --signal-glow: rgba(47, 127, 224, 0.22);
+
+  --queued: #7a8292;
+  --idle: #a5adbb;
+
+  --glass: color-mix(in srgb, var(--bg) 74%, transparent);
+  --glass-strong: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 20px rgb(16 24 40 / 0.06);
+  --shadow-pop: 0 18px 50px -12px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
+
+  --syn-keyword: #8839ef;
+  --syn-string: #2f7d1f;
+  --syn-number: #c4520a;
+  --syn-comment: #8f8f8f;
+  --syn-def: #1e5fd8;
+  --syn-type: #9a6400;
+  --syn-property: #0b7f9e;
+  --syn-meta: #b4479c;
+  color-scheme: light;
+}

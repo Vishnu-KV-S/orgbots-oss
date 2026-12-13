@@ -1,0 +1,689 @@
+/* The bot editor: the head designer (`avatar/Designer.tsx`) and the brief and profile
+   fields (`components/BriefEditor.tsx`), in the new-bot setup and a bot's Details.
+   Grouped and filled like the platform's own settings: fields are tinted wells rather
+   than boxes, groups are inset cards divided by hairlines, and actions appear only when
+   there is something to act on. */
+
+/* The stage's tint follows the shell colour smoothly as it changes. */
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* --- the designer ------------------------------------------------------------------- */
+
+.designer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A lit stage. The head draws past its own box (hops, the antenna's glow, the floor
+   shadow), so the stage leaves room around it. */
+.dstage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 44px 12px 36px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 55% at 50% 38%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--bg-raised), var(--bg-panel));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  transition: --tint 500ms var(--ease-out);
+}
+
+:root[data-theme="light"] .dstage {
+  background:
+    radial-gradient(70% 55% at 50% 38%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--bg-raised), var(--bg));
+}
+
+/* Shuffle: a small round button in the stage's corner. */
+.dstage-shuffle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg-panel) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  color: var(--text-dim);
+  font-size: 14px;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.dstage-shuffle:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.dstage-shuffle:active {
+  transform: scale(0.92) rotate(-20deg);
+}
+
+/* --- grouped rows ------------------------------------------------------------------- */
+
+.dgroup {
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.drow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.drow + .drow {
+  border-top: 1px solid var(--line-soft);
+}
+
+.drow-label {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--text-dim);
+}
+
+/* The outline as tiles: a solid silhouette and its name. */
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  background: var(--bg-hover);
+  color: var(--text-faint);
+  font-size: 11px;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.shape span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.shape:hover {
+  color: var(--text);
+}
+
+.shape:active {
+  transform: scale(0.95);
+}
+
+.shape svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 260ms var(--ease-out);
+}
+
+.shape:hover svg {
+  transform: scale(1.08);
+}
+
+.shape.on {
+  background: var(--bg-raised);
+  border-color: var(--line-strong);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+/* Colours: round wells, the chosen one ringed like the platform's own picker. */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  /* A hairline, so a white swatch is visible on a white panel. */
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  background: var(--c);
+  padding: 0;
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch:active {
+  transform: scale(0.94);
+}
+
+/* LED colours: lit, the way they read on the screen. */
+.swatch.glow {
+  box-shadow: 0 0 7px color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+.swatch.on {
+  box-shadow:
+    0 0 0 2px var(--bg-panel),
+    0 0 0 3.5px var(--text);
+}
+
+.swatch.custom {
+  overflow: hidden;
+  background: conic-gradient(#ff5f5f, #ffd84d, #6cf08d, #5fd9ff, #6c7bff, #ff6cd9, #ff5f5f);
+  cursor: pointer;
+}
+
+/* A custom colour that is in use shows itself, inside a rainbow ring. */
+.swatch.custom.on {
+  background:
+    radial-gradient(circle, var(--c) 52%, transparent 54%),
+    conic-gradient(#ff5f5f, #ffd84d, #6cf08d, #5fd9ff, #6c7bff, #ff6cd9, #ff5f5f);
+}
+
+.swatch.custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* --- fields ------------------------------------------------------------------------- */
+
+.dsec-sub {
+  margin: -4px 0 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.brief-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form.clean {
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form label.field {
+  gap: 6px;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--text-dim);
+}
+
+.field-hint {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+/* Filled wells instead of outlined boxes; the outline arrives with focus. */
+.form.clean input:not([type="checkbox"]):not([type="color"]),
+.form.clean textarea {
+  border: 1px solid transparent;
+  background: var(--bg-hover);
+  border-radius: var(--r);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur) ease;
+}
+
+.form.clean input:not([type="checkbox"]):not([type="color"]):hover,
+.form.clean textarea:hover {
+  background: var(--bg-active);
+}
+
+.form.clean input:not([type="checkbox"]):not([type="color"]):focus,
+.form.clean textarea:focus {
+  background: var(--bg-panel);
+  border-color: var(--line-strong);
+  box-shadow: var(--ring);
+}
+
+.form.clean input::placeholder,
+.form.clean textarea::placeholder {
+  color: var(--text-faint);
+}
+
+/* Text areas grow with what is written, where the browser can. */
+.form textarea.grow {
+  resize: none;
+  min-height: 0;
+  field-sizing: content;
+}
+
+/* --- line lists: one row per line ---------------------------------------------------- */
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border-radius: var(--r);
+  background: var(--bg-hover);
+  display: flex;
+  flex-direction: column;
+}
+
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border-radius: calc(var(--r) - 4px);
+  animation: line-in 240ms var(--ease-out) both;
+  transition: background-color var(--dur-fast) ease;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.line + .line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 30px;
+  right: 8px;
+  height: 1px;
+  background: var(--line);
+  opacity: 0.6;
+}
+
+.line:focus-within {
+  background: var(--bg-panel);
+  box-shadow: var(--shadow);
+}
+
+.line:focus-within::before,
+.line:focus-within + .line::before {
+  opacity: 0;
+}
+
+.line-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+}
+
+.line-mark.dot::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.line-mark.no svg {
+  width: 14px;
+  height: 14px;
+}
+
+.line.new .line-mark {
+  opacity: 0.5;
+}
+
+.form .lines input,
+.form.clean .lines input:not([type="checkbox"]):not([type="color"]) {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 9px 0;
+  border-radius: 0;
+  font-size: 13.5px;
+}
+
+.form.clean .lines input:not([type="checkbox"]):not([type="color"]):hover,
+.form.clean .lines input:not([type="checkbox"]):not([type="color"]):focus {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.line-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-faint);
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.line-x svg {
+  width: 13px;
+  height: 13px;
+}
+
+.line:hover .line-x,
+.line:focus-within .line-x {
+  opacity: 1;
+}
+
+.line-x:hover {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+@media (hover: none) {
+  .line-x {
+    opacity: 1;
+  }
+}
+
+/* --- a switch ------------------------------------------------------------------------ */
+
+.form label.switch-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--bg-hover);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.switch-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switch-row small {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  cursor: pointer;
+  transition:
+    background-color 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.3),
+    0 0 0 0.5px rgb(0 0 0 / 0.06);
+  transition: transform 260ms var(--ease-out);
+}
+
+.switch:checked {
+  background: var(--text);
+  box-shadow: none;
+}
+
+.switch:checked::after {
+  transform: translateX(16px);
+  background: var(--bg);
+}
+
+:root[data-theme="light"] .switch:checked::after {
+  background: #ffffff;
+}
+
+.switch:active::after {
+  width: 22px;
+}
+
+.switch:checked:active::after {
+  transform: translateX(12px);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- save bar ------------------------------------------------------------------------ */
+
+.savebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 12px;
+}
+
+.savebar-note {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.savebar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  animation: savebar-in 260ms var(--ease-out) both;
+}
+
+@keyframes savebar-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- disclosure (components/ui/Disclosure.tsx) --------------------------------------- */
+
+.disclosure-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 2px 10px;
+  border: none;
+  border-top: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 560;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosure-label {
+  flex: none;
+}
+
+.disclosure-summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity var(--dur) ease;
+}
+
+.disclosure.open > .disclosure-head .disclosure-summary {
+  opacity: 0;
+}
+
+.disclosure-chev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+  transition:
+    transform 320ms var(--ease-out),
+    color var(--dur-fast) ease;
+}
+
+.disclosure-head:hover .disclosure-chev {
+  color: var(--text);
+}
+
+.disclosure.open > .disclosure-head .disclosure-chev {
+  transform: rotate(90deg);
+}
+
+/* Grows to its content's height: grid rows animate from 0fr to 1fr. */
+.disclosure-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms var(--ease-out);
+}
+
+.disclosure.open > .disclosure-body {
+  grid-template-rows: 1fr;
+}
+
+/* Room on every side for focus rings, which the clipping would otherwise cut. */
+.disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -4px;
+  padding: 0 4px;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.disclosure.open > .disclosure-body > .disclosure-inner {
+  opacity: 1;
+}
+
+.disclosure-inner > .brief-fields {
+  padding: 6px 0 4px;
+}
+
+/* In the designer's grouped list, the disclosure is one more row. */
+.dgroup .drow-more > .disclosure-head {
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.dgroup .drow-more .disclosure-inner {
+  margin: 0;
+  padding: 0;
+}
+
+.dgroup .drow-more .drow:first-child {
+  border-top: 1px solid var(--line-soft);
+}
+
+/* The closed summary of trim and screen: their two colours. */
+.dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.dots .lit {
+  box-shadow: 0 0 5px color-mix(in srgb, var(--c) 70%, transparent);
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Orgbots mark (components/ui/LogoMark.tsx): the "o" is a bot's face, with an
+       antenna. Dark on a light tab strip, light on a dark one. -->
+  <style>
+    .ink { fill: #0d1117; } .line { stroke: #0d1117; } .tip { fill: #2f7fe0; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #e9ecf2; } .line { stroke: #e9ecf2; } .tip { fill: #8ec5ff; }
+    }
+  </style>
+  <g class="line" fill="none" stroke-linecap="round">
+    <circle cx="16" cy="18" r="10" stroke-width="3.2"/>
+    <path d="M16 8V5.8" stroke-width="2.8"/>
+  </g>
+  <circle class="ink" cx="12.4" cy="18" r="1.9"/>
+  <circle class="ink" cx="19.6" cy="18" r="1.9"/>
+  <circle class="tip" cx="16" cy="4" r="2.4"/>
+</svg>

@@ -1,0 +1,5 @@
+# Shell scripts, and everything copied into a Linux image, keep LF line endings even in
+# a Windows checkout: with core.autocrlf they would turn CRLF, and bash then fails on
+# the first line ("set: pipefail\r: invalid option name").
+*.sh text eol=lf
+docker/** text eol=lf

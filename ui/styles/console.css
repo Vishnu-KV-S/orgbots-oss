@@ -1,0 +1,1182 @@
+/* `features/project-console`: the organization as a tree on the left, and the page for
+   whatever is picked in it on the right (the workspace's own pages). */
+
+.pcon {
+  display: grid;
+  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  background:
+    radial-gradient(900px 480px at 62% -240px, var(--signal-wash), transparent 70%),
+    var(--bg);
+}
+
+.pcon-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-panel) 92%, transparent), var(--bg) 100%);
+}
+
+.pcon-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pcon-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px 12px;
+}
+
+.pcon-back {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text-dim);
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.pcon-back:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.pcon-title {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.pcon-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: 1px;
+}
+
+.pcon-head .grow,
+.pcon-overview .grow,
+.pcon-agent .grow,
+.pcon-now-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* "Everyone's work": the organization's asks and what needs attention. */
+.pcon-overview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 10px 6px;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--hairline-hi);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 560;
+  text-align: left;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.pcon-overview:hover {
+  border-color: var(--line-strong);
+}
+
+.pcon-overview.on {
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--line));
+  background: color-mix(in srgb, var(--signal-wash) 60%, var(--bg-raised));
+}
+
+.pcon-ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.pcon-pill {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--signal-wash);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 560;
+}
+
+.pcon-tree {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 10px 40px 6px;
+}
+
+.pcon-empty {
+  padding: 10px 12px;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+/* --- the tree ----------------------------------------------------------------------------- */
+
+.tree,
+.tree-kids {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Children sit in from their parent so that the line joining them drops from under the
+   parent's face; each child is joined to it by an elbow — into the caret of one with
+   children of its own, all the way to the face of one without. */
+.tree-kids {
+  margin-left: 35px;
+}
+
+.tree > .tree-item > .tree-kids {
+  margin-left: 38px;
+}
+
+.tree-kids > .tree-item {
+  position: relative;
+  padding-left: 10px;
+}
+
+.tree-kids > .tree-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid var(--line-strong);
+}
+
+.tree-kids > .tree-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24px;
+  width: 10px;
+  border-top: 1.5px solid var(--line-strong);
+}
+
+.tree-kids > .tree-item.leaf::after {
+  width: 28px;
+}
+
+/* The last child ends the line in a rounded elbow. */
+.tree-kids > .tree-item:last-child::before {
+  bottom: auto;
+  height: 24px;
+  width: 10px;
+  border-bottom: 1.5px solid var(--line-strong);
+  border-bottom-left-radius: 10px;
+}
+
+.tree-kids > .tree-item.leaf:last-child::before {
+  width: 28px;
+}
+
+.tree-kids > .tree-item:last-child::after {
+  display: none;
+}
+
+.tree-node {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  position: relative;
+}
+
+.tree-caret {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  border-radius: 6px;
+}
+
+button.tree-caret:hover {
+  color: var(--text);
+}
+
+.tree-caret [data-slot="icon"] {
+  width: 11px;
+  height: 11px;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.tree-caret .open {
+  transform: rotate(90deg);
+}
+
+.tree-hit {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.tree-hit:hover {
+  background: var(--bg-hover);
+}
+
+.tree-node.on .tree-hit {
+  background: linear-gradient(180deg, var(--bg-active), var(--bg-hover));
+  border-color: var(--line);
+  box-shadow: var(--hairline-hi);
+}
+
+.tree-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.tree-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 560;
+}
+
+.tree-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  text-transform: none;
+}
+
+.t-project > .tree-node .tree-title {
+  font-weight: 640;
+}
+
+/* The root — the main agent — a little larger. */
+.tree > .tree-item > .tree-node .tree-title {
+  font-size: 15px;
+  font-weight: 640;
+}
+
+.t-folder > .tree-node .tree-title {
+  color: var(--text-dim);
+}
+
+/* A thin arc turning: an agent at work. */
+.pcon-spin {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  border-top-color: var(--text-dim);
+  animation: pcon-turn 0.9s linear infinite;
+}
+
+@keyframes pcon-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- one agent ---------------------------------------------------------------------------- */
+
+.pcon-agent-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.pcon-agent-head h1 {
+  margin: 4px 0 2px;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+}
+
+.pcon-agent-line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.pcon-agent-status {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.pcon-agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.pcon-agent-actions .pbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.pcon-now {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+}
+
+.pcon-now-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.pcon-now-state {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  text-transform: capitalize;
+}
+
+@media (max-width: 760px) {
+  .pcon {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 45dvh) minmax(0, 1fr);
+  }
+  .pcon-side {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .pcon-agent-head {
+    flex-wrap: wrap;
+  }
+}
+
+.pcon-main > .convo {
+  flex: 1;
+}
+
+/* --- the live map ------------------------------------------------------------------------- */
+
+/* Bars around the canvas, never over it: tools on top, the inspector beside, the legend
+   below. Nothing floats over a node. */
+.map {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.map-bar,
+.map-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-panel) 85%, transparent);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+}
+
+.map-foot {
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  padding: 8px 16px;
+  font-size: 11.5px;
+  gap: 16px;
+}
+
+.map-bar .grow,
+.map-foot .grow,
+.mi .grow,
+.mact .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-stat b {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text-faint);
+}
+
+.map-search input {
+  width: 140px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.map-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 560;
+  transition: all var(--dur-fast) ease;
+}
+
+.map-chip:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.map-chip.on {
+  background: var(--signal-wash);
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--line));
+  color: var(--text);
+}
+
+.map-tools {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.map-tools button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.map-tools button + button {
+  border-left: 1px solid var(--line-soft);
+}
+
+.map-tools button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.map-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  min-height: 0;
+}
+
+.map-canvas {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map-stage {
+  height: 100%;
+}
+
+.map-side {
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-panel) 70%, transparent);
+  padding: 14px;
+}
+
+.map .react-flow {
+  --xy-background-pattern-color: var(--line);
+  --xy-edge-stroke: var(--line-strong);
+  --xy-edge-stroke-width: 1.5;
+  background: transparent;
+}
+
+.map .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map .react-flow__node {
+  cursor: pointer;
+}
+
+/* --- a node: a glass card with the agent's face -------------------------------------------- */
+
+.mapn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-panel) 96%, transparent);
+  box-shadow:
+    var(--hairline-hi),
+    0 8px 24px -16px rgba(0, 0, 0, 0.4);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur) ease,
+    opacity var(--dur) ease,
+    transform var(--dur) var(--ease-out);
+  position: relative;
+  isolation: isolate;
+}
+
+.mapn:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.mapn.on {
+  border-color: color-mix(in srgb, var(--signal) 70%, var(--line));
+  box-shadow:
+    var(--hairline-hi),
+    0 0 0 4px var(--signal-wash);
+}
+
+.mapn.matched {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.mapn.dim {
+  opacity: 0.42;
+}
+
+.mapn-project {
+  background: color-mix(in srgb, var(--bg-raised) 96%, transparent);
+}
+
+.mapn-folder,
+.mapn-root {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* At work: a turning ring of light round the card, and a slow breath of glow. */
+.mapn.working {
+  border-color: transparent;
+  animation: mapn-breathe 2.6s ease-in-out infinite;
+}
+
+.mapn-ring {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 17px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--ring-angle, 0deg),
+    transparent 0deg,
+    var(--signal) 70deg,
+    color-mix(in srgb, var(--signal) 30%, transparent) 140deg,
+    transparent 220deg,
+    var(--signal) 300deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: mapn-turn 2.4s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@property --ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes mapn-turn {
+  to {
+    --ring-angle: 360deg;
+  }
+}
+
+@keyframes mapn-breathe {
+  0%,
+  100% {
+    box-shadow:
+      var(--hairline-hi),
+      0 0 0 0 var(--signal-glow);
+  }
+  50% {
+    box-shadow:
+      var(--hairline-hi),
+      0 0 26px 2px var(--signal-glow);
+  }
+}
+
+/* Something just changed on it: one pulse. An ask for it just ended: a green ripple. */
+.mapn.flash-change {
+  animation: mapn-pulse 0.9s var(--ease-out) 2;
+}
+
+@keyframes mapn-pulse {
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+.mapn.flash-done::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 18px;
+  border: 2px solid var(--text);
+  animation: mapn-ripple 1.2s var(--ease-out) 2;
+  pointer-events: none;
+}
+
+@keyframes mapn-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+.mapn-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text-dim);
+  font-size: 16px;
+}
+
+.mapn-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.mapn-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--text);
+}
+
+.mapn.root .mapn-title {
+  font-size: 14px;
+}
+
+.mapn-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.mapn-badge {
+  flex: none;
+}
+
+/* Fold a branch: a small button at the card's end, inside the card. */
+.mapn-fold {
+  flex: none;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  font-size: 10.5px;
+  font-weight: 650;
+  z-index: 2;
+}
+
+.mapn-fold [data-slot="icon"] {
+  width: 10px;
+  height: 10px;
+  transform: rotate(90deg);
+}
+
+.mapn-fold:not(.folded) {
+  border-color: var(--line);
+  background: transparent;
+}
+
+.mapn-fold.folded {
+  border-color: color-mix(in srgb, var(--signal) 50%, var(--line));
+  color: var(--text);
+}
+
+.mapn-fold:hover {
+  color: var(--text);
+}
+
+/* --- the wires ------------------------------------------------------------------------------- */
+
+.react-flow__edge.map-wire .react-flow__edge-path {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.react-flow__edge.map-wire.live .react-flow__edge-path {
+  stroke: var(--signal);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px var(--signal-glow));
+}
+
+/* An ask: a soft glow under a lane of moving dashes, sparks running along it. */
+.map-ask-glow {
+  fill: none;
+  stroke: var(--signal-glow);
+  stroke-width: 7;
+  opacity: 0.35;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.react-flow__edge-path.map-ask,
+.map-ask {
+  stroke: var(--signal) !important;
+  stroke-width: 2 !important;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+  animation: map-flow 0.9s linear infinite;
+}
+
+.map-ask.on {
+  stroke-width: 3 !important;
+}
+
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+/* A new ask draws itself in. */
+.map-ask.fresh {
+  stroke-dasharray: 1400;
+  animation: map-draw 1.2s var(--ease-out) both;
+}
+
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.map-ask-dot {
+  fill: var(--signal);
+  filter: drop-shadow(0 0 6px var(--signal-glow));
+}
+
+.map-ask-label {
+  position: absolute;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--signal) 45%, var(--line));
+  border-radius: var(--r-pill);
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.map-ask-label.on {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-wash);
+}
+
+.map-ask-label small {
+  margin-left: 6px;
+  color: var(--text-faint);
+  text-transform: capitalize;
+}
+
+/* --- the bar's live light ------------------------------------------------------------------- */
+
+.map-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--bg-hover);
+  color: var(--text-dim);
+  font-weight: 650;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.map-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.map-live.on {
+  background: var(--signal-wash);
+  color: var(--text);
+}
+
+.map-live.on .map-live-dot {
+  background: var(--signal);
+  box-shadow: 0 0 8px var(--signal-glow);
+  animation: mapn-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes mapn-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* --- the legend ----------------------------------------------------------------------------- */
+
+.map-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lg-wire,
+.lg-ask,
+.lg-done {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 1.5px solid var(--line-strong);
+}
+
+.lg-wire.live {
+  border-top: 2px dashed var(--signal);
+}
+
+.lg-ask {
+  border-top: 2px dashed var(--signal);
+  position: relative;
+}
+
+.lg-ask::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.lg-done {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+}
+
+/* --- the inspector and the activity column ---------------------------------------------- */
+
+.mi {
+  display: grid;
+  gap: 12px;
+  animation: rise-in var(--dur) var(--ease-out) both;
+}
+
+.mi-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mi-title {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.mi-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.mi-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-dim);
+}
+
+.mi-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.mi-status.live {
+  border-color: color-mix(in srgb, var(--signal) 45%, var(--line));
+  color: var(--text);
+}
+
+.mi-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.mi-facts div {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+
+.mi-facts dt {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mi-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  text-transform: capitalize;
+}
+
+.mi-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.mi-faint {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.mi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mi-actions .pbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.mi-select {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.mact-head {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.mact-empty {
+  font-size: 12.5px;
+  color: var(--text-faint);
+  line-height: 1.5;
+}
+
+.mact ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.mact-item button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+  animation: mact-in 0.5s var(--ease-out) both;
+}
+
+.mact-item button:hover {
+  background: var(--bg-hover);
+}
+
+.mact-item time {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.mact-item.t-live button {
+  border-left: 2px solid var(--signal);
+}
+
+.mact-item.t-done button {
+  border-left: 2px solid var(--text);
+}
+
+.mact-item.t-hot button {
+  border-left: 2px solid var(--accent);
+}
+
+.mact-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+@keyframes mact-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+    background: var(--signal-wash);
+  }
+}
+
+@media (max-width: 1100px) {
+  .map-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 220px;
+  }
+  .map-side {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* While the map is open it is the tree: the side shrinks to a rail of its three buttons,
+   and the map has the screen. */
+.pcon.rail {
+  grid-template-columns: 68px minmax(0, 1fr);
+}
+
+.pcon.rail .pcon-head {
+  padding: 16px 0 10px;
+  justify-content: center;
+}
+
+.pcon.rail .pcon-head .grow,
+.pcon.rail .pcon-tree,
+.pcon.rail .pcon-overview .grow,
+.pcon.rail .pcon-overview .pcon-pill,
+.pcon.rail .pcon-overview .mark-attention {
+  display: none;
+}
+
+.pcon.rail .pcon-overview {
+  justify-content: center;
+  margin: 4px 10px;
+  padding: 8px;
+}

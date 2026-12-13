@@ -1,0 +1,118 @@
+/* `components/ui/Card`: the tile grid and the stat block inside a tile. */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(80% 60% at 50% 0%, var(--surface-glow), transparent 70%),
+    linear-gradient(180deg, var(--bg-raised), var(--bg-panel) 70%);
+  box-shadow: var(--hairline-hi);
+  padding: 18px 20px;
+  transition:
+    background var(--dur) ease,
+    border-color var(--dur) ease,
+    box-shadow var(--dur) ease,
+    transform var(--dur) var(--ease-out);
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+/* Hover is a surface change, not a colour change: the tile comes forward. */
+.card:hover {
+  border-color: var(--line-strong);
+  box-shadow:
+    var(--hairline-hi),
+    0 18px 40px -14px rgb(0 0 0 / 0.5);
+  transform: translateY(-3px);
+}
+
+.card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* `min-width: 0` so a long org name ellipsizes instead of shoving the status
+   pill off the edge of the tile. */
+.card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.card-title {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.stat .k {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+/* Four steps, dimmest to brightest: a zero, an ordinary count, the number the
+   tile exists to show, and a number that is a problem. Order matters — the
+   rules after `.zero` are the cases that earn attention back. */
+.stat .v {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  color: var(--text-dim);
+}
+
+.stat .v.zero {
+  color: var(--text-faint);
+}
+
+.stat .v.live {
+  color: var(--text);
+}
+
+.stat .v.warn {
+  color: var(--failed);
+}
+
+.card-foot {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-faint);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}

@@ -1,0 +1,28 @@
+/**
+ * The whole stylesheet, in layers. Order matters: tokens, then document
+ * defaults, then primitives, then features.
+ *
+ * The class names are an implementation detail of the components in
+ * `components/ui` and `features/*` — nothing else writes them by hand, which is
+ * what makes it possible to move a layer onto CSS modules (or anything else)
+ * one file at a time.
+ */
+
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+
+/* primitives — components/ui */
+@import "../styles/controls.css";
+@import "../styles/badges.css";
+@import "../styles/cards.css";
+@import "../styles/feedback.css";
+
+/* features */
+@import "../styles/inspector.css";
+@import "../styles/bots.css";
+@import "../styles/newbot.css";
+@import "../styles/bot-editor.css";
+@import "../styles/billing.css";
+@import "../styles/panel.css";
+@import "../styles/collab.css";
+@import "../styles/console.css";

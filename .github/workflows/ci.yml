@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The full test job runs only from here (Actions -> CI -> Run workflow).
+  workflow_dispatch:
+
+env:
+  RUNTIME_DATABASE_URL: postgresql+psycopg://runtime:runtime@127.0.0.1:5432/runtime
+  RUNTIME_REDIS_URL: redis://127.0.0.1:6379/0
+  RUNTIME_ARTIFACT_BACKEND: fs
+  RUNTIME_ARTIFACT_FS_ROOT: /tmp/runtime-artifacts
+
+jobs:
+  static:
+    name: lint · types · import contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv venv --python 3.12
+      # `computer` for Playwright's types (the package only; no browser is downloaded).
+      - run: uv pip install -e ".[dev,computer]"
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - name: import-linter
+        # I3 and I4 made mechanical. This catches the violation here instead of in
+        # a postmortem.
+        run: uv run lint-imports
+
+      - name: mypy strict
+        run: uv run mypy
+
+      - name: spec validate
+        # M4 §12. `validate` is a pure function of the files, so the config plane is
+        # checked in the *static* job rather than the test one: a pull request that
+        # breaks `config/org` fails the build without needing a Postgres, and it fails
+        # on the malformed document rather than three minutes later on a deploy.
+        run: uv run python -m runtime.cli spec validate --path config/org
+
+  test:
+    name: tests (${{ matrix.runner }})
+    # The full suite is run on the developer's machine before a merge, so GitHub
+    # does not repeat it on every push; start it by hand when it is wanted.
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Framework replay semantics are host-dependent, and the journal exists to
+          # make that irrelevant. A 16-core larger runner is not available to this free
+          # private repository, so the chaos loop runs its 50 iterations on GitHub's
+          # standard runner only; run it on a big machine by hand before a release.
+          - runner: ubuntu-latest
+            os: ubuntu-latest
+            iterations: 50
+    runs-on: ${{ matrix.os }}
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: runtime
+          POSTGRES_PASSWORD: runtime
+          POSTGRES_DB: runtime
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U runtime -d runtime"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv venv --python 3.12
+      # `computer`: the browser tests import Playwright. They drive the runner's own
+      # Chrome (/usr/bin/google-chrome), so no browser is downloaded.
+      - run: uv pip install -e ".[dev,computer]"
+      - run: mkdir -p /tmp/runtime-artifacts
+
+      - name: T0 — migrations up, down, up
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: T1–T43 except the chaos loops
+        run: uv run pytest -q -m "not slow" --timeout=600
+
+      - name: T42 — the injection corpus results are current
+        # §9 requires the corpus results documented. The test regenerates the file;
+        # if it differs from what is committed, the security posture changed and the
+        # diff belongs in review rather than in a surprise.
+        run: |
+          uv run pytest -q tests/test_m2_injection.py --timeout=600
+          git diff --exit-code docs/INJECTION_RESULTS.md
+
+      - name: M4 §8 — the config plane changed nothing
+        # The round-trip: export the Python-defined department to YAML, compile it
+        # back, assert every spec_hash is byte-identical. If this is green, runtime
+        # behaviour is unchanged by construction — which is the only claim M4 makes and
+        # the only milestone that can make it. Also asserts `config/org` is not a stale
+        # export, which is the way it would rot.
+        run: uv run pytest -q tests/test_m4_roundtrip.py --timeout=600
+
+      - name: M4 §12 — apply is transactional under SIGKILL
+        run: uv run pytest -q tests/test_m4_chaos.py --timeout=600
+
+      - name: T7 — kill during tool call, ×${{ matrix.iterations }}, both durability modes
+        env:
+          RUNTIME_CHAOS_ITERATIONS: ${{ matrix.iterations }}
+        run: uv run pytest -q tests/test_exactly_once.py --timeout=3000
+
+  mobile:
+    name: mobile app · 3D bundle · analyze · test · APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            ui/package-lock.json
+            mobile/bot3d/package-lock.json
+      - name: the 3D bots asset is built from the web app's current bot code
+        run: |
+          (cd ui && npm ci)
+          (cd mobile/bot3d && npm ci && npm run build)
+          git diff --exit-code -- mobile/assets/bot3d/index.html \
+            || (echo "::error::mobile/assets/bot3d/index.html is stale: run npm run build in mobile/bot3d" && exit 1)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+      - name: analyze and test
+        working-directory: mobile
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+      - name: build an installable Android APK
+        working-directory: mobile
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orgbots-android-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+  compose:
+    name: docker compose up
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: healthy in under 60s from a clean clone
+        run: |
+          docker compose up -d --wait --wait-timeout 60
+          docker compose ps
+          docker compose down -v

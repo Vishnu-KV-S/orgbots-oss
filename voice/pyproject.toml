@@ -1,0 +1,29 @@
+[project]
+name = "orgbots-voice"
+version = "0.1.0"
+description = "Orgbots realtime voice calls: WebRTC audio in, the bot's reply spoken back"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pipecat-ai[webrtc,silero,local-smart-turn-v3]",
+    "onnx-asr[hub]",
+    "kokoro-onnx",
+    "fastapi",
+    "uvicorn[standard]",
+    "httpx",
+    # The robot voice styles: WORLD to rebuild the pitch, Pedalboard for the finish.
+    # pyworld 0.3.5 is the last release with a source package (no Linux wheels: built in
+    # the image), and it reads its version through pkg_resources (setuptools < 81).
+    "pyworld==0.3.5",
+    "setuptools<81",
+    "pedalboard>=0.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
