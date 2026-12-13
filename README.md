@@ -21,6 +21,9 @@ Web app · iOS & Android app · self-hosted · MIT licensed
 
 **Orgbots** is an open-source platform for running **autonomous AI agents as persistent employees**. Each bot has its own screen on a shared cloud computer, browses and acts on real websites, keeps a job brief and a long-term memory, builds its own team of helper bots, and asks you before it does anything that matters. Under the bots sits a production-minded **agent runtime**: durable runs that survive crashes, exactly-once tool effects, budgets, approvals, a kill switch, prompt-injection defences and an audit trail for every decision.
 
+![Animated demo: Price Tracker is given a task, works through its plan, browses a bookshop on its own screen, and replies in the chat](docs/images/demo.gif)
+<sub>Give **Price Tracker** a task and it plans the work, browses on its own screen, then replies in the chat. This one runs on books.toscrape.com, a demo bookshop with nothing private on screen; the stills below show each step in detail.</sub>
+
 ## See it work
 
 ![A bot's answer beside its own live desktop, in the dark theme](docs/images/app-computer.png)
