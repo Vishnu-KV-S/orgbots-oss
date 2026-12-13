@@ -21,6 +21,26 @@ Web app · iOS & Android app · self-hosted · MIT licensed
 
 **Orgbots** is an open-source platform for running **autonomous AI agents as persistent employees**. Each bot has its own screen on a shared cloud computer, browses and acts on real websites, keeps a job brief and a long-term memory, builds its own team of helper bots, and asks you before it does anything that matters. Under the bots sits a production-minded **agent runtime**: durable runs that survive crashes, exactly-once tool effects, budgets, approvals, a kill switch, prompt-injection defences and an audit trail for every decision.
 
+## Contents
+
+- [See it work](#see-it-work)
+- [Why it is different](#why-it-is-different)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [On your phone](#on-your-phone)
+- [Tech stack](#tech-stack)
+- [Alternatives and related projects](#alternatives-and-related-projects)
+- [Contributing](#contributing)
+- [How it was built: milestones M0 to M5a](#how-it-was-built-milestones-m0-to-m5a)
+- [Bots](#bots)
+- [Run it](#run-it)
+- [The M1 department](#the-m1-department)
+- [A run, end to end](#a-run-end-to-end)
+- [The tests, and what each one is for](#the-tests-and-what-each-one-is-for)
+- [Memory, and how to turn it on](#memory-and-how-to-turn-it-on)
+- [What this is not](#what-this-is-not)
+
 ## See it work
 
 ![A bot's answer beside its own live desktop, in the dark theme](docs/images/app-computer.png)
