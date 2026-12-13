@@ -38,6 +38,18 @@ Web app · iOS & Android app · self-hosted · MIT licensed
 ![Every step the bot took on a website, with its plan and reasoning](docs/images/app-steps.png)
 <sub>The steps behind the Price Tracker's answer: the request as the bot read it, its plan as it ticks items off, and each click with the address it led to.</sub>
 
+### On the web
+
+![A project's task board: ten agents with tasks to do, in progress, in review, blocked and done](docs/images/web/project-board.png)
+<sub>A **project** is a team of agents with a shared task board. Give each agent a task and watch it move from *To do* to *Done*; the header says at a glance what needs you, what is in review and what is blocked.</sub>
+
+| | |
+|:---:|:---:|
+| <img src="docs/images/web/home.png" alt="The main assistant, with projects in the sidebar and suggested tasks" /> | <img src="docs/images/web/agent-console.png" alt="The project console: every agent in the organization and every ask under way, with Stop and Reassign" /> |
+| The **main assistant** knows every project, every bot's conversation and every team's files | The **project console**: every agent, and every ask under way, with *Stop* and *Reassign* |
+| <img src="docs/images/web/project-board-dark.png" alt="The project board in the dark theme" /> | <img src="docs/images/app-computer.png" alt="A bot's answer beside its own live desktop" /> |
+| The same board in the **dark theme** | A bot's own **computer**, live beside the chat |
+
 ### On iPhone
 
 ![The Orgbots iOS app: chats, projects, a project's team of agents, the control center and the menu](docs/images/ios-showcase.png)
