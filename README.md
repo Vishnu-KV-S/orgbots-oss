@@ -41,7 +41,9 @@ Web app · iOS & Android app · self-hosted · MIT licensed
 ### On iPhone
 
 ![The Orgbots iOS app: chats, projects, a project's team of agents, the control center and the menu](docs/images/ios-showcase.png)
-<sub>The native iOS app (Flutter, also on Android): every chat with your agents, projects with a whole team of bots, a control center for what needs you, spend and failures, and the menu with recents. Project names in these screenshots are placeholders.</sub>
+
+![The Orgbots iOS app: a chat with an agent, a live voice call, agent templates and describing a new agent in plain words](docs/images/ios-showcase-2.png)
+<sub>The native iOS app (Flutter, also on Android): every chat with your agents, projects with a whole team of bots, a control center for what needs you, spend and failures, the menu with recents, a chat and a hands-free **voice call** with an agent, ready-made agent templates, and a new agent made from one sentence. Project names in these screenshots are placeholders.</sub>
 
 ## Why it is different
 
@@ -175,6 +177,11 @@ An iOS and Android app, built with Flutter, lives in [`mobile/`](mobile/README.m
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/images/ios/chats.png" alt="iOS chats list: the main agent, projects and their agents" width="180"/> | <img src="docs/images/ios/projects.png" alt="iOS projects list with a project card, its bots and open tasks" width="180"/> | <img src="docs/images/ios/project.png" alt="A project's chats with ten specialist agents and a lead" width="180"/> | <img src="docs/images/ios/control-center.png" alt="Control center: running agents, approvals, spend and what needs attention" width="180"/> | <img src="docs/images/ios/menu.png" alt="The side menu with chats, control center, projects, files, calendar, apps and recents" width="180"/> |
 | The main agent, every project and its agents, and what needs you | Projects run by a team of bots, with open tasks | Ten specialist agents with a Project Manager as lead | Running now, approvals, asks, spend and failures | Chats, projects, files, calendar, apps and recents |
+
+| Chat | Voice call | New agent | Agent templates | Describe your agent |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/ios/chat.png" alt="A chat with the Website & Conversion agent, with a suggested task" width="180"/> | <img src="docs/images/ios/voice-call.png" alt="A live voice call with an agent: mute, speaker and voice" width="180"/> | <img src="docs/images/ios/new-agent.png" alt="New project agent: custom, or a template for research and work" width="180"/> | <img src="docs/images/ios/agent-templates.png" alt="More agent templates: developer, support, social, lead finder, SEO, recruiter, shopper" width="180"/> | <img src="docs/images/ios/describe-agent.png" alt="Describe your agent in plain words, with example prompts" width="180"/> |
+| Talk to one agent, or several at once | Call an agent and talk hands-free | Start from scratch or from a template | Ready-made agents with skills and routines | Describe the job in a sentence; review it before it's made |
 
 ## Tech stack
 
